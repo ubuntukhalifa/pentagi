@@ -64,6 +64,10 @@ type Config struct {
 	// === LLM Provider: Anthropic ===
 	AnthropicAPIKey    string `env:"ANTHROPIC_API_KEY"`
 	AnthropicServerURL string `env:"ANTHROPIC_SERVER_URL" envDefault:"https://api.anthropic.com/v1"`
+	// AnthropicCacheTTL controls the prompt-cache lifetime. Only "5m" and "1h" are
+	// supported by the provider; any other value falls back to "5m". Use "1h" for
+	// long-running flows where >5 min can elapse between calls hitting the same prefix.
+	AnthropicCacheTTL string `env:"ANTHROPIC_CACHE_TTL" envDefault:"5m"`
 
 	// === Vector Embedding Configuration ===
 	EmbeddingURL           string `env:"EMBEDDING_URL"`
@@ -83,6 +87,14 @@ type Config struct {
 	SummarizerMaxQASections  int  `env:"SUMMARIZER_MAX_QA_SECTIONS" envDefault:"10"`
 	SummarizerMaxQABytes     int  `env:"SUMMARIZER_MAX_QA_BYTES" envDefault:"65536"`
 	SummarizerKeepQASections int  `env:"SUMMARIZER_KEEP_QA_SECTIONS" envDefault:"1"`
+
+	// ToolResultMaxBytes caps the size of a single tool result before it is appended to
+	// the conversation chain (0 = disabled, no cap). Bounding oversized tool output at
+	// append time keeps it from being re-sent verbatim on every subsequent iteration.
+	ToolResultMaxBytes int `env:"TOOL_RESULT_MAX_BYTES" envDefault:"0"`
+	// ToolResultSummarize, when true, summarizes an over-cap tool result via the cheap
+	// summarizer model instead of hard-truncating it. Falls back to truncation on error.
+	ToolResultSummarize bool `env:"TOOL_RESULT_SUMMARIZE" envDefault:"false"`
 
 	// === LLM Provider: Custom/Self-Hosted ===
 	LLMServerURL               string `env:"LLM_SERVER_URL"`

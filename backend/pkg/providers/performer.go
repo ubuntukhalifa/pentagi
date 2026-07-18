@@ -208,6 +208,8 @@ func (fp *flowProvider) performAgentChain(
 				return err
 			}
 
+			response = fp.boundToolResult(ctx, response, summarizerHandler)
+
 			chain = append(chain, llms.MessageContent{
 				Role: llms.ChatMessageTypeTool,
 				Parts: []llms.ContentPart{
@@ -256,6 +258,30 @@ func (fp *flowProvider) performAgentChain(
 			}
 		}
 	}
+}
+
+// boundToolResult caps an oversized tool result before it is appended to the chain,
+// keeping large output from being re-sent verbatim on every subsequent iteration. It
+// is a no-op when TOOL_RESULT_MAX_BYTES is unset (0) or the result already fits. When
+// TOOL_RESULT_SUMMARIZE is enabled it summarizes via the cheap summarizer model,
+// falling back to a hard truncation on error; otherwise it truncates directly.
+func (fp *flowProvider) boundToolResult(
+	ctx context.Context,
+	response string,
+	summarizerHandler tools.SummarizeHandler,
+) string {
+	if fp.toolResultMaxBytes <= 0 || len(response) <= fp.toolResultMaxBytes {
+		return response
+	}
+
+	if fp.toolResultSummarize && summarizerHandler != nil {
+		if summarized, err := summarizerHandler(ctx, response); err == nil {
+			return summarized
+		}
+	}
+
+	return database.SanitizeUTF8(response[:fp.toolResultMaxBytes]) +
+		fmt.Sprintf("... [truncated, full size is %d bytes]", len(response))
 }
 
 func (fp *flowProvider) execToolCall(

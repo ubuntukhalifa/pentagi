@@ -161,7 +161,11 @@ type flowProvider struct {
 
 	maxGACallsLimit int
 	maxLACallsLimit int
-	buildMonitor    executionMonitorBuilder
+
+	toolResultMaxBytes  int
+	toolResultSummarize bool
+
+	buildMonitor executionMonitorBuilder
 
 	provider.Provider
 }
