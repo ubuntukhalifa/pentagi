@@ -138,6 +138,10 @@ func New(
 		bedrock.WithClient(bclient),
 		bedrock.WithModel(BedrockAgentModel),
 		bedrock.WithConverseAPI(),
+		// Enable automatic prompt caching for cost optimization (90% savings on cached
+		// reads). The fork only applies cache points for supported Claude-4.x model IDs
+		// (claude-opus-4*/sonnet-4*/haiku-4*), so this is a safe no-op for other models.
+		bedrock.WithAutomaticCaching(),
 	)
 	if err != nil {
 		return nil, err

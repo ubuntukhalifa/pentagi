@@ -89,7 +89,7 @@ func New(
 			CacheTools:    true,
 			CacheSystem:   true,
 			CacheMessages: true,
-			TTL:           "5m",
+			TTL:           cacheTTL(cfg.AnthropicCacheTTL),
 		}),
 	)
 	if err != nil {
@@ -102,6 +102,17 @@ func New(
 		providerName:   providerName,
 		providerConfig: providerConfig,
 	}, nil
+}
+
+// cacheTTL validates the configured prompt-cache TTL. The Anthropic provider only
+// supports "5m" and "1h"; any other value falls back to the "5m" default.
+func cacheTTL(ttl string) string {
+	switch ttl {
+	case "5m", "1h":
+		return ttl
+	default:
+		return "5m"
+	}
 }
 
 func (p *anthropicProvider) Type() provider.ProviderType {
