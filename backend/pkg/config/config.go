@@ -224,7 +224,10 @@ type Config struct {
 	MaxLimitedAgentToolCalls int `env:"MAX_LIMITED_AGENT_TOOL_CALLS" envDefault:"20"`
 
 	// === Agent Planning Phase Configuration ===
-	AgentPlanningStepEnabled bool `env:"AGENT_PLANNING_STEP_ENABLED" envDefault:"false"`
+	// Default on: executors (coder/installer/pentester) run on a cheap model tier, so a
+	// premium adviser must produce a detailed step-by-step plan for them to follow. The
+	// two settings are coupled — cheap execution without the planning step degrades quality.
+	AgentPlanningStepEnabled bool `env:"AGENT_PLANNING_STEP_ENABLED" envDefault:"true"`
 
 	// === Database Connection Pool Sizing ===
 	DBMaxOpenConns   int `env:"DATABASE_MAX_OPEN_CONNS" envDefault:"25"`

@@ -74,13 +74,14 @@ refiner:
     cache_read: 0.2
 
 adviser:
+  # Premium tier: authors the detailed execution plan the cheap executors follow.
   model: gemini-3.1-pro-preview
   temperature: 1.0
   top_p: 0.95
   n: 1
   max_tokens: 8192
   reasoning:
-    effort: medium
+    effort: high
   price:
     input: 2.0
     output: 12.0
@@ -120,17 +121,16 @@ enricher:
     cache_read: 0.15
 
 coder:
-  model: gemini-3.1-pro-preview
+  # Cheap executor tier (follows the adviser's detailed plan).
+  model: gemini-3.5-flash
   temperature: 1.0
   top_p: 0.95
   n: 1
-  max_tokens: 20480
-  reasoning:
-    effort: low
+  max_tokens: 8192
   price:
-    input: 2.0
-    output: 12.0
-    cache_read: 0.2
+    input: 1.5
+    output: 9.0
+    cache_read: 0.15
 
 installer:
   model: gemini-3.5-flash
@@ -146,14 +146,13 @@ installer:
     cache_read: 0.15
 
 pentester:
-  model: gemini-3.1-pro-preview
+  # Cheap executor tier.
+  model: gemini-3.5-flash
   temperature: 1.0
   top_p: 0.95
   n: 1
   max_tokens: 8192
-  reasoning:
-    effort: low
   price:
-    input: 2.0
-    output: 12.0
-    cache_read: 0.2
+    input: 1.5
+    output: 9.0
+    cache_read: 0.15
