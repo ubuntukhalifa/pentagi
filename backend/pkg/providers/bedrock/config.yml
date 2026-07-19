@@ -132,44 +132,44 @@ enricher:
     cache_read: 0.1
     cache_write: 1.25
 
-# Coder - code generation with industry-leading coding capabilities
+# Coder - cheap executor tier (follows the adviser's detailed plan)
 coder:
-  model: us.anthropic.claude-sonnet-4-5-20250929-v1:0
+  model: us.anthropic.claude-haiku-4-5-20251001-v1:0
   temperature: 1.0
   n: 1
-  max_tokens: 16384
+  max_tokens: 8192
   reasoning:
     max_tokens: 2048
   price:
-    input: 3.0
-    output: 15.0
-    cache_read: 0.3
-    cache_write: 3.75
+    input: 1.0
+    output: 5.0
+    cache_read: 0.1
+    cache_write: 1.25
 
-# Installer - installation and configuration with extensive software knowledge
+# Installer - cheap executor tier
 installer:
-  model: us.anthropic.claude-sonnet-4-5-20250929-v1:0
+  model: us.anthropic.claude-haiku-4-5-20251001-v1:0
   temperature: 1.0
   n: 1
   max_tokens: 8192
   reasoning:
     max_tokens: 1024
   price:
-    input: 3.0
-    output: 15.0
-    cache_read: 0.3
-    cache_write: 3.75
+    input: 1.0
+    output: 5.0
+    cache_read: 0.1
+    cache_write: 1.25
 
-# Pentester - security testing with multimodal and thinking capabilities
+# Pentester - cheap executor tier
 pentester:
-  model: us.anthropic.claude-sonnet-4-5-20250929-v1:0
+  model: us.anthropic.claude-haiku-4-5-20251001-v1:0
   temperature: 1.0
   n: 1
-  max_tokens: 16384
+  max_tokens: 8192
   reasoning:
     max_tokens: 1024
   price:
-    input: 3.0
-    output: 15.0
-    cache_read: 0.3
-    cache_write: 3.75
+    input: 1.0
+    output: 5.0
+    cache_read: 0.1
+    cache_write: 1.25
