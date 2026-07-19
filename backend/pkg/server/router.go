@@ -60,14 +60,14 @@ var frontendRoutes = []string{
 	"/dashboard",
 }
 
-// @title PentAGI Swagger API
+// @title AgentPen Swagger API
 // @version 1.0
-// @description Swagger API for Penetration Testing Advanced General Intelligence PentAGI.
+// @description Swagger API for AgentPen, an automated penetration testing platform.
 // @termsOfService http://swagger.io/terms/
 
-// @contact.url https://pentagi.com
-// @contact.name PentAGI Development Team
-// @contact.email team@pentagi.com
+// @contact.url https://github.com/ubuntukhalifa/pentagi
+// @contact.name AgentPen
+// @contact.email admin@agentpen.local
 
 // @license.name MIT
 // @license.url https://opensource.org/license/mit

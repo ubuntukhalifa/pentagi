@@ -12,9 +12,9 @@ const docTemplate = `{
         "title": "{{.Title}}",
         "termsOfService": "http://swagger.io/terms/",
         "contact": {
-            "name": "PentAGI Development Team",
-            "url": "https://pentagi.com",
-            "email": "team@pentagi.com"
+            "name": "AgentPen",
+            "url": "https://github.com/ubuntukhalifa/pentagi",
+            "email": "admin@agentpen.local"
         },
         "license": {
             "name": "MIT",
@@ -10489,8 +10489,8 @@ var SwaggerInfo = &swag.Spec{
 	Host:             "",
 	BasePath:         "/api/v1",
 	Schemes:          []string{},
-	Title:            "PentAGI Swagger API",
-	Description:      "Swagger API for Penetration Testing Advanced General Intelligence PentAGI.",
+	Title:            "AgentPen Swagger API",
+	Description:      "Swagger API for AgentPen, an automated penetration testing platform.",
 	InfoInstanceName: "swagger",
 	SwaggerTemplate:  docTemplate,
 }

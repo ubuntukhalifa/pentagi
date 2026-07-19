@@ -15,7 +15,7 @@ import (
 	"pentagi/pkg/version"
 )
 
-const updateServerURL = "https://update.pentagi.com"
+const updateServerURL = "https://update.agentpen.local"
 
 type updateOperationsImpl struct {
 	processor *processor
@@ -154,7 +154,7 @@ func (u *updateOperationsImpl) getInstallerDownloadURL(ctx context.Context) (str
 		return "", fmt.Errorf("no update available")
 	}
 
-	return "https://update.pentagi.com/installer", nil
+	return "https://update.agentpen.local/installer", nil
 }
 
 func (u *updateOperationsImpl) downloadBinaryToTemp(ctx context.Context, downloadURL string) (string, error) {
@@ -230,7 +230,7 @@ func (u *updateOperationsImpl) getUpdateServerURL() string {
 		return serverVar.Value
 	}
 
-	return "https://update.pentagi.com"
+	return "https://update.agentpen.local"
 }
 
 func (u *updateOperationsImpl) getProxyURL() string {

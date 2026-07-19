@@ -20,7 +20,7 @@ const (
 	DefaultPostgreSQLDatabase = "pentagidb"
 
 	// Admin user email
-	AdminEmail = "admin@pentagi.com"
+	AdminEmail = "admin@agentpen.local"
 
 	// Environment variable names
 	EnvPostgreSQLUser     = "PENTAGI_POSTGRES_USER"

@@ -1,13 +1,13 @@
 {
     "swagger": "2.0",
     "info": {
-        "description": "Swagger API for Penetration Testing Advanced General Intelligence PentAGI.",
-        "title": "PentAGI Swagger API",
+        "description": "Swagger API for AgentPen, an automated penetration testing platform.",
+        "title": "AgentPen Swagger API",
         "termsOfService": "http://swagger.io/terms/",
         "contact": {
-            "name": "PentAGI Development Team",
-            "url": "https://pentagi.com",
-            "email": "team@pentagi.com"
+            "name": "AgentPen",
+            "url": "https://github.com/ubuntukhalifa/pentagi",
+            "email": "admin@agentpen.local"
         },
         "license": {
             "name": "MIT",
