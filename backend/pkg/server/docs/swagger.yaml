@@ -2017,15 +2017,15 @@ definitions:
     type: object
 info:
   contact:
-    email: team@pentagi.com
-    name: PentAGI Development Team
-    url: https://pentagi.com
-  description: Swagger API for Penetration Testing Advanced General Intelligence PentAGI.
+    email: admin@agentpen.local
+    name: AgentPen
+    url: https://github.com/ubuntukhalifa/pentagi
+  description: Swagger API for AgentPen, an automated penetration testing platform.
   license:
     name: MIT
     url: https://opensource.org/license/mit
   termsOfService: http://swagger.io/terms/
-  title: PentAGI Swagger API
+  title: AgentPen Swagger API
   version: "1.0"
 paths:
   /agentlogs/:

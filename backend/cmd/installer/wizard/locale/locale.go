@@ -770,7 +770,7 @@ Best for: Teams wanting data privacy, custom configurations, or no external depe
 
 Default admin access:
 • Web UI: http://localhost:4000
-• Login: admin@pentagi.com
+• Login: admin@agentpen.local
 • Password: password (change required)`
 	MonitoringLangfuseExternalHelp = `External connects to cloud.langfuse.com or your existing Langfuse server:
 
@@ -1976,7 +1976,7 @@ const (
 	ResetPasswordFormTitle       = "Reset Admin Password"
 	ResetPasswordFormDescription = "Reset the administrator password for PentAGI"
 	ResetPasswordFormName        = "Reset Password"
-	ResetPasswordFormOverview    = `Reset the password for the default administrator account (admin@pentagi.com).
+	ResetPasswordFormOverview    = `Reset the password for the default administrator account (admin@agentpen.local).
 
 This operation requires PentAGI to be running and will update the password in the PostgreSQL database.
 
@@ -2008,7 +2008,7 @@ Password requirements:
 	ResetPasswordHelpContent = `Reset the administrator password for accessing PentAGI.
 
 This operation:
-• Updates the password for admin@pentagi.com account
+• Updates the password for admin@agentpen.local account
 • Sets the user status to 'active'
 • Requires PentAGI database to be accessible
 • Does not affect other user accounts

@@ -1,7 +1,13 @@
-# PentAGI
+# AgentPen
 
 <div align="center" style="font-size: 1.5em; margin: 20px 0;">
-    <strong>P</strong>enetration testing <strong>A</strong>rtificial <strong>G</strong>eneral <strong>I</strong>ntelligence
+    Autonomous AI agents for automated penetration testing
+</div>
+
+<div align="center">
+
+> A personalized fork of <a href="https://github.com/vxcontrol/pentagi">vxcontrol/pentagi</a>.
+
 </div>
 <br>
 <div align="center">
@@ -49,9 +55,9 @@
 
 ## Overview
 
-PentAGI is an innovative tool for automated security testing that leverages cutting-edge artificial intelligence technologies. The project is designed for information security professionals, researchers, and enthusiasts who need a powerful and flexible solution for conducting penetration tests.
+AgentPen is a personalized fork of [PentAGI](https://github.com/vxcontrol/pentagi) — an innovative tool for automated security testing that leverages cutting-edge artificial intelligence technologies. The project is designed for information security professionals, researchers, and enthusiasts who need a powerful and flexible solution for conducting penetration tests.
 
-You can watch the video **PentAGI overview**:
+You can watch the original **PentAGI overview** video:
 [![PentAGI Overview Video](https://github.com/user-attachments/assets/0828dc3e-15f1-4a1d-858e-9696a146e478)](https://youtu.be/R70x5Ddzs1o)
 
 ## Features
@@ -674,14 +680,14 @@ mkdir pentagi && cd pentagi
 2. Copy `.env.example` to `.env` or download it:
 
 ```bash
-curl -o .env https://raw.githubusercontent.com/vxcontrol/pentagi/master/.env.example
+curl -o .env https://raw.githubusercontent.com/ubuntukhalifa/pentagi/main/.env.example
 ```
 
 3. Touch examples files (`example.custom.provider.yml`, `example.ollama.provider.yml`) or download it:
 
 ```bash
-curl -o example.custom.provider.yml https://raw.githubusercontent.com/vxcontrol/pentagi/master/examples/configs/custom-openai.provider.yml
-curl -o example.ollama.provider.yml https://raw.githubusercontent.com/vxcontrol/pentagi/master/examples/configs/ollama-llama318b.provider.yml
+curl -o example.custom.provider.yml https://raw.githubusercontent.com/ubuntukhalifa/pentagi/main/examples/configs/custom-openai.provider.yml
+curl -o example.ollama.provider.yml https://raw.githubusercontent.com/ubuntukhalifa/pentagi/main/examples/configs/ollama-llama318b.provider.yml
 ```
 
 4. Fill in the required API keys in `.env` file.
@@ -782,20 +788,20 @@ perl -i -pe 's/\s+#.*$//' .env
 7. Run the PentAGI stack:
 
 ```bash
-curl -O https://raw.githubusercontent.com/vxcontrol/pentagi/master/docker-compose.yml
+curl -O https://raw.githubusercontent.com/ubuntukhalifa/pentagi/main/docker-compose.yml
 docker compose up -d
 ```
 
-Visit [localhost:8443](https://localhost:8443) to access PentAGI Web UI (default is `admin@pentagi.com` / `admin`)
+Visit [localhost:8443](https://localhost:8443) to access AgentPen Web UI (default is `admin@agentpen.local` / `admin`)
 
 #### Web UI Accounts
 
-PentAGI does not expose public self-service sign-up from the login page. A fresh installation creates the default local administrator account:
+AgentPen does not expose public self-service sign-up from the login page. A fresh installation creates the default local administrator account:
 
-- **Email**: `admin@pentagi.com`
+- **Email**: `admin@agentpen.local`
 - **Password**: `admin`
 
-On first login, change the default password before using the instance for real work. If the administrator password is lost later, use the installer maintenance menu to reset the default `admin@pentagi.com` account password.
+On first login, change the default password before using the instance for real work. If the administrator password is lost later, use the installer maintenance menu to reset the default `admin@agentpen.local` account password.
 
 For multi-user setups, an authenticated administrator can manage local users through the Users REST API (`/api/v1/users/`). The OpenAPI UI is available at `https://localhost:8443/api/v1/swagger/index.html` after the instance is running.
 
@@ -2437,7 +2443,7 @@ LANGFUSE_SECRET_KEY= # default: value from ${LANGFUSE_INIT_PROJECT_SECRET_KEY}
 3. Run the Langfuse stack:
 
 ```bash
-curl -O https://raw.githubusercontent.com/vxcontrol/pentagi/master/docker-compose-langfuse.yml
+curl -O https://raw.githubusercontent.com/ubuntukhalifa/pentagi/main/docker-compose-langfuse.yml
 docker compose -f docker-compose.yml -f docker-compose-langfuse.yml up -d
 ```
 
@@ -2459,7 +2465,7 @@ OTEL_HOST=otelcol:8148
 2. Run the observability stack:
 
 ```bash
-curl -O https://raw.githubusercontent.com/vxcontrol/pentagi/master/docker-compose-observability.yml
+curl -O https://raw.githubusercontent.com/ubuntukhalifa/pentagi/main/docker-compose-observability.yml
 docker compose -f docker-compose.yml -f docker-compose-observability.yml up -d
 ```
 
@@ -2525,7 +2531,7 @@ OPEN_AI_KEY=your_openai_api_key
 
 ```bash
 # Download the Graphiti compose file if needed
-curl -O https://raw.githubusercontent.com/vxcontrol/pentagi/master/docker-compose-graphiti.yml
+curl -O https://raw.githubusercontent.com/ubuntukhalifa/pentagi/main/docker-compose-graphiti.yml
 
 # Start PentAGI with Graphiti
 docker compose -f docker-compose.yml -f docker-compose-graphiti.yml up -d
@@ -2617,7 +2623,7 @@ PentAGI allows you to configure Docker image selection for executing various tas
 
 | Variable                           | Default                | Description                                                 |
 | ---------------------------------- | ---------------------- | ----------------------------------------------------------- |
-| `PENTAGI_IMAGE`                    | `vxcontrol/pentagi:latest` | Docker image used for the main PentAGI application service |
+| `PENTAGI_IMAGE`                    | `ubuntukhalifa/agentpen:latest` | Docker image used for the main AgentPen application service |
 | `DOCKER_DEFAULT_IMAGE`             | `debian:latest`        | Default Docker image for general tasks and ambiguous cases  |
 | `DOCKER_DEFAULT_IMAGE_FOR_PENTEST` | `vxcontrol/kali-linux` | Default Docker image for security/penetration testing tasks |
 
@@ -3731,4 +3737,4 @@ All third-party dependencies use MIT-compatible licenses. See [licenses/](licens
 
 The SDK code itself is free to use - service access requires registration.
 
-For questions contact: **info@pentagi.com** or **info@vxcontrol.com**
+For questions about this fork, open an issue at **https://github.com/ubuntukhalifa/pentagi/issues**. For questions about upstream PentAGI or VXControl Cloud, contact **info@pentagi.com** or **info@vxcontrol.com**.

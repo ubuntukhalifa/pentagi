@@ -252,7 +252,7 @@ The Langfuse integration can be configured through environment variables:
 | `LANGFUSE_PROJECT_ID` | Project ID in Langfuse | |
 | `LANGFUSE_PUBLIC_KEY` | Public API key | |
 | `LANGFUSE_SECRET_KEY` | Secret API key | |
-| `LANGFUSE_INIT_USER_EMAIL` | Admin user email | admin@pentagi.com |
+| `LANGFUSE_INIT_USER_EMAIL` | Admin user email | admin@agentpen.local |
 | `LANGFUSE_INIT_USER_PASSWORD` | Admin user password | P3nTagIsD0d |
 
 For a complete list of configuration options, refer to the docker-compose-langfuse.yml file.
