@@ -241,6 +241,17 @@ type Config struct {
 	// two settings are coupled — cheap execution without the planning step degrades quality.
 	AgentPlanningStepEnabled bool `env:"AGENT_PLANNING_STEP_ENABLED" envDefault:"true"`
 
+	// === Cross-Provider Routing ===
+	// RoutingExecutionProvider names a provider (e.g. "ollama") that should handle the
+	// execution roles in RoutingExecutionRoles instead of the flow's primary provider.
+	// Empty disables routing; an unconfigured/identical provider degrades to no routing.
+	RoutingExecutionProvider string   `env:"ROUTING_EXECUTION_PROVIDER"`
+	RoutingExecutionRoles    []string `env:"ROUTING_EXECUTION_ROLES" envSeparator:"," envDefault:"coder,installer,pentester"`
+	// RoutingFallbackEnabled escalates a routed (local) role's call to RoutingFallbackProvider
+	// when the local model returns an unusable result (no tool calls, unknown tool, etc.).
+	RoutingFallbackEnabled  bool   `env:"ROUTING_FALLBACK_ENABLED" envDefault:"true"`
+	RoutingFallbackProvider string `env:"ROUTING_FALLBACK_PROVIDER" envDefault:"anthropic"`
+
 	// === Database Connection Pool Sizing ===
 	DBMaxOpenConns   int `env:"DATABASE_MAX_OPEN_CONNS" envDefault:"25"`
 	DBMaxIdleConns   int `env:"DATABASE_MAX_IDLE_CONNS" envDefault:"5"`

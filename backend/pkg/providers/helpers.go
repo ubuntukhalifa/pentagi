@@ -546,7 +546,9 @@ func (fp *flowProvider) restoreChain(
 				ast.AppendHumanMessage(humanPrompt)
 			}
 
-			if err := ast.NormalizeToolCallIDs(fp.tcIDTemplate); err != nil {
+			// use the tool-call-ID template of the provider bound to this role (routing)
+			tcIDTemplate := fp.resolveToolCallIDTemplate(optAgentType)
+			if err := ast.NormalizeToolCallIDs(tcIDTemplate); err != nil {
 				return wrapErrorWithEvent("failed to normalize tool call IDs", err)
 			}
 
@@ -568,7 +570,7 @@ func (fp *flowProvider) restoreChain(
 				KeepQASections: keepQASectionsAfterRestore,
 			})
 
-			chain, err = summarizer.SummarizeChain(ctx, summarizeHandler, ast.Messages(), fp.tcIDTemplate)
+			chain, err = summarizer.SummarizeChain(ctx, summarizeHandler, ast.Messages(), tcIDTemplate)
 			if err != nil {
 				_ = wrapErrorWithEvent("failed to summarize chain", err) // non critical error, just log it
 				chain = ast.Messages()
@@ -655,8 +657,8 @@ func (fp *flowProvider) processChain(
 		if err != nil {
 			logger.WithError(err).Warn("failed to create chain AST for normalization")
 		} else {
-			// Normalize tool call IDs to new format
-			if err := ast.NormalizeToolCallIDs(fp.tcIDTemplate); err != nil {
+			// Normalize tool call IDs to new format (per role-bound provider)
+			if err := ast.NormalizeToolCallIDs(fp.resolveToolCallIDTemplate(optAgentType)); err != nil {
 				logger.WithError(err).Warn("failed to normalize tool call IDs")
 			}
 

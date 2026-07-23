@@ -482,6 +482,9 @@ func (pc *providerController) NewFlowProvider(
 		},
 	}
 
+	fp.roleProviders, fp.roleTCIDTemplates, fp.fallbackProvider, fp.fallbackTCIDTemplate =
+		pc.buildRoleRouting(ctx, userID, prv, prompter)
+
 	return fp, nil
 }
 
@@ -535,6 +538,9 @@ func (pc *providerController) LoadFlowProvider(
 			}
 		},
 	}
+
+	fp.roleProviders, fp.roleTCIDTemplates, fp.fallbackProvider, fp.fallbackTCIDTemplate =
+		pc.buildRoleRouting(ctx, userID, prv, prompter)
 
 	return fp, nil
 }
@@ -701,6 +707,67 @@ func (pc *providerController) DefaultProviders() provider.Providers {
 
 func (pc *providerController) DefaultProvidersConfig() provider.ProvidersConfig {
 	return pc.defaultConfigs
+}
+
+// buildRoleRouting builds the per-role cross-provider routing for a flow. When
+// ROUTING_EXECUTION_PROVIDER names a configured provider different from the flow's primary
+// provider, the roles in ROUTING_EXECUTION_ROLES are bound to it (e.g. execution -> Ollama),
+// each carrying that provider's tool-call-ID template. When ROUTING_FALLBACK_ENABLED, the
+// fallback provider (for escalating failed local calls) is resolved too. Any resolution
+// failure degrades safely to no routing / no fallback so flows keep working unchanged.
+func (pc *providerController) buildRoleRouting(
+	ctx context.Context,
+	userID int64,
+	defaultPrv provider.Provider,
+	prompter templates.Prompter,
+) (
+	map[pconfig.ProviderOptionsType]provider.Provider,
+	map[pconfig.ProviderOptionsType]string,
+	provider.Provider,
+	string,
+) {
+	execName := strings.TrimSpace(pc.cfg.RoutingExecutionProvider)
+	if execName == "" {
+		return nil, nil, nil, ""
+	}
+
+	execPrv, err := pc.GetProvider(ctx, provider.ProviderName(execName), userID)
+	if err != nil || execPrv == nil || execPrv.Name() == defaultPrv.Name() {
+		return nil, nil, nil, "" // unavailable or same as primary -> no routing
+	}
+
+	execTCID, err := execPrv.GetToolCallIDTemplate(ctx, prompter)
+	if err != nil {
+		return nil, nil, nil, "" // can't determine tool-call-ID format -> skip safely
+	}
+
+	roleProviders := make(map[pconfig.ProviderOptionsType]provider.Provider)
+	roleTCIDTemplates := make(map[pconfig.ProviderOptionsType]string)
+	for _, name := range pc.cfg.RoutingExecutionRoles {
+		role := pconfig.ProviderOptionsType(strings.TrimSpace(name))
+		if role == "" {
+			continue
+		}
+		roleProviders[role] = execPrv
+		roleTCIDTemplates[role] = execTCID
+	}
+
+	var (
+		fallbackPrv  provider.Provider
+		fallbackTCID string
+	)
+	if pc.cfg.RoutingFallbackEnabled {
+		if fbName := strings.TrimSpace(pc.cfg.RoutingFallbackProvider); fbName != "" {
+			if fbPrv, ferr := pc.GetProvider(ctx, provider.ProviderName(fbName), userID); ferr == nil && fbPrv != nil {
+				if fbTCID, terr := fbPrv.GetToolCallIDTemplate(ctx, prompter); terr == nil {
+					fallbackPrv = fbPrv
+					fallbackTCID = fbTCID
+				}
+			}
+		}
+	}
+
+	return roleProviders, roleTCIDTemplates, fallbackPrv, fallbackTCID
 }
 
 func (pc *providerController) GetProvider(
