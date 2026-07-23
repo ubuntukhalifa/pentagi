@@ -235,8 +235,10 @@ func (fp *flowProvider) performAgentChain(
 		}
 
 		if summarizer != nil {
+			// use the tool-call-ID template of the provider bound to this role (routing)
+			tcIDTemplate := fp.resolveToolCallIDTemplate(optAgentType)
 			// it returns the same chain state if error occurs
-			chain, err = summarizer.SummarizeChain(ctx, summarizerHandler, chain, fp.tcIDTemplate)
+			chain, err = summarizer.SummarizeChain(ctx, summarizerHandler, chain, tcIDTemplate)
 			if err != nil {
 				// log swallowed error
 				_, observation := obs.Observer.NewObservation(ctx)
@@ -246,7 +248,7 @@ func (fp *flowProvider) performAgentChain(
 					langfuse.WithEventStatus(err.Error()),
 					langfuse.WithEventLevel(langfuse.ObservationLevelWarning),
 					langfuse.WithEventMetadata(langfuse.Metadata{
-						"tc_id_template": fp.tcIDTemplate,
+						"tc_id_template": tcIDTemplate,
 						"msg_chain_id":   chainID,
 						"error":          err.Error(),
 					}),
@@ -544,6 +546,18 @@ func (fp *flowProvider) callWithRetries(
 		if err == nil {
 			err = fillResult(resp)
 		}
+		// Cross-provider hybrid fallback: if this role is routed to a non-default (local)
+		// provider and it returned an unusable result, escalate this call once to the
+		// reliable fallback (cloud) provider before counting it as a failed retry.
+		if err != nil && fp.shouldFallback(optAgentType) {
+			result.funcCalls, result.content = nil, ""
+			if fbResp, fbErr := fp.callWithFallback(ctx, optAgentType, chain, executor.Tools(), streamCb); fbErr == nil {
+				if fillErr := fillResult(fbResp); fillErr == nil {
+					resp, err = fbResp, nil
+					fp.logProviderFallback(ctx, optAgentType, chainID)
+				}
+			}
+		}
 		if err == nil {
 			break
 		} else {
@@ -578,6 +592,53 @@ func (fp *flowProvider) callWithRetries(
 	}
 
 	return &result, nil
+}
+
+// shouldFallback reports whether a failed call for this role should escalate to the reliable
+// fallback provider: only when the role is routed to a non-default provider and a distinct
+// fallback provider is configured.
+func (fp *flowProvider) shouldFallback(opt pconfig.ProviderOptionsType) bool {
+	if fp.fallbackProvider == nil {
+		return false
+	}
+	roleProvider := fp.resolveProvider(opt)
+	return roleProvider != fp.Provider && roleProvider != fp.fallbackProvider
+}
+
+// callWithFallback re-normalizes the chain's tool-call IDs to the fallback provider's format
+// (they are provider-specific) and calls that provider directly for this role.
+func (fp *flowProvider) callWithFallback(
+	ctx context.Context,
+	opt pconfig.ProviderOptionsType,
+	chain []llms.MessageContent,
+	toolsList []llms.Tool,
+	streamCb streaming.Callback,
+) (*llms.ContentResponse, error) {
+	fbChain := chain
+	if fp.fallbackTCIDTemplate != "" {
+		if ast, err := cast.NewChainAST(chain, true); err == nil {
+			if nerr := ast.NormalizeToolCallIDs(fp.fallbackTCIDTemplate); nerr == nil {
+				fbChain = ast.Messages()
+			}
+		}
+	}
+	return fp.fallbackProvider.CallWithTools(ctx, opt, fbChain, toolsList, streamCb)
+}
+
+// logProviderFallback records a cross-provider escalation as a Langfuse event so the fallback
+// rate per role can be monitored (a high rate means the local model is too weak to execute).
+func (fp *flowProvider) logProviderFallback(ctx context.Context, opt pconfig.ProviderOptionsType, chainID int64) {
+	_, observation := obs.Observer.NewObservation(ctx)
+	observation.Event(
+		langfuse.WithEventName("cross-provider fallback"),
+		langfuse.WithEventLevel(langfuse.ObservationLevelWarning),
+		langfuse.WithEventMetadata(langfuse.Metadata{
+			"role":         string(opt),
+			"from":         string(fp.resolveProvider(opt).Name()),
+			"to":           string(fp.fallbackProvider.Name()),
+			"msg_chain_id": chainID,
+		}),
+	)
 }
 
 func (fp *flowProvider) performReflector(

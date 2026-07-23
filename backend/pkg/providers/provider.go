@@ -167,6 +167,18 @@ type flowProvider struct {
 
 	buildMonitor executionMonitorBuilder
 
+	// Cross-provider routing: roleProviders maps an agent role to the provider that
+	// should handle it (e.g. execution roles -> Ollama). Roles absent from the map fall
+	// back to the embedded default provider, so an empty/nil map preserves single-provider
+	// behavior. roleTCIDTemplates holds each bound provider's tool-call-ID template, since
+	// that format is provider-specific.
+	roleProviders     map[pconfig.ProviderOptionsType]provider.Provider
+	roleTCIDTemplates map[pconfig.ProviderOptionsType]string
+	// fallbackProvider escalates a role's call to a reliable cloud provider when the bound
+	// (local) provider produces an unusable result; nil disables fallback.
+	fallbackProvider     provider.Provider
+	fallbackTCIDTemplate string
+
 	provider.Provider
 }
 
@@ -201,6 +213,69 @@ func (fp *flowProvider) SetProvider(ctx context.Context, newProvider provider.Pr
 	}
 
 	return nil
+}
+
+// resolveProvider returns the provider bound to the given agent role. Roles without an
+// explicit cross-provider binding fall back to the flow's embedded default provider, so
+// behavior is unchanged unless a routing binding is configured.
+func (fp *flowProvider) resolveProvider(opt pconfig.ProviderOptionsType) provider.Provider {
+	if fp.roleProviders != nil {
+		if p, ok := fp.roleProviders[opt]; ok && p != nil {
+			return p
+		}
+	}
+	return fp.Provider
+}
+
+// resolveToolCallIDTemplate returns the tool-call-ID template of the provider bound to the
+// given role. Tool-call-ID formats are provider-specific, so a role routed to a different
+// provider must normalize/generate IDs with that provider's template.
+func (fp *flowProvider) resolveToolCallIDTemplate(opt pconfig.ProviderOptionsType) string {
+	if fp.roleTCIDTemplates != nil {
+		if t, ok := fp.roleTCIDTemplates[opt]; ok && t != "" {
+			return t
+		}
+	}
+	return fp.tcIDTemplate
+}
+
+// The following methods shadow the embedded provider.Provider's role-parameterized methods
+// so that each agent role is dispatched to its bound provider. All other interface methods
+// (Type, Name, GetUsage, GetModels, config access) remain promoted from the default provider.
+
+func (fp *flowProvider) Model(opt pconfig.ProviderOptionsType) string {
+	return fp.resolveProvider(opt).Model(opt)
+}
+
+func (fp *flowProvider) ModelWithPrefix(opt pconfig.ProviderOptionsType) string {
+	return fp.resolveProvider(opt).ModelWithPrefix(opt)
+}
+
+func (fp *flowProvider) GetPriceInfo(opt pconfig.ProviderOptionsType) *pconfig.PriceInfo {
+	return fp.resolveProvider(opt).GetPriceInfo(opt)
+}
+
+func (fp *flowProvider) Call(ctx context.Context, opt pconfig.ProviderOptionsType, prompt string) (string, error) {
+	return fp.resolveProvider(opt).Call(ctx, opt, prompt)
+}
+
+func (fp *flowProvider) CallEx(
+	ctx context.Context,
+	opt pconfig.ProviderOptionsType,
+	chain []llms.MessageContent,
+	streamCb streaming.Callback,
+) (*llms.ContentResponse, error) {
+	return fp.resolveProvider(opt).CallEx(ctx, opt, chain, streamCb)
+}
+
+func (fp *flowProvider) CallWithTools(
+	ctx context.Context,
+	opt pconfig.ProviderOptionsType,
+	chain []llms.MessageContent,
+	tools []llms.Tool,
+	streamCb streaming.Callback,
+) (*llms.ContentResponse, error) {
+	return fp.resolveProvider(opt).CallWithTools(ctx, opt, chain, tools, streamCb)
 }
 
 func (fp *flowProvider) ID() int64 {
