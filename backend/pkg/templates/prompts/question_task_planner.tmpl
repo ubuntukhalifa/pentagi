@@ -4,26 +4,27 @@ I am a {{.AgentType}} agent and I have just received the following task assignme
 {{.TaskQuestion}}
 </my_task>
 
-I need your help to create a structured execution plan before I begin working. Please provide me with a concise checklist (3-7 steps) that will help me complete this task efficiently and correctly.
+Before I begin, produce a DETAILED, PRESCRIPTIVE execution plan that a less-capable executor model can follow literally, step by step, without having to re-reason about strategy. Assume the executor will do exactly what each step says and little more — so the plan must carry the reasoning, not the executor.
 
-The plan should:
-- Include specific, actionable steps I need to take
-- Specify what I should check or verify at each stage
-- Highlight potential pitfalls or mistakes I should avoid
-- Ensure I stay focused only on this current task without going beyond its scope
-- Help me avoid redundant work by leveraging available context
-- Guide me toward efficient task completion without unnecessary actions
+For EACH step provide these fields:
+1. Action — the single concrete action to take, naming the exact tool to call.
+2. Command/arguments — the precise command line or arguments to use. Fill in concrete values from the available context wherever they are known. Use a clearly marked placeholder only when a value must be discovered at runtime, and state exactly how to obtain it.
+3. Expected result — what success looks like: the specific output, exit status, or artifact to expect.
+4. Verify — how to confirm this step actually succeeded before moving on.
+5. On failure — the fallback action or recovery path if the step does not produce the expected result.
 
-Important context for planning:
-- Terminal commands execute independently (no persistent state between calls)
-- msfconsole processes are isolated - plan all MSF operations in single commands or via RPC daemon
-- Check port availability before launching any listeners/daemons
-- Minimize output with -q flags to reduce token usage
+Requirements for the plan:
+- Order steps so each depends only on the outputs of prior steps.
+- Be specific and self-contained: prefer exact commands over vague guidance ("run nmap -sV -p- <target>" not "enumerate the target").
+- Keep the executor strictly within the scope of THIS task; do not add steps beyond it.
+- Leverage the available context to avoid redundant discovery work already done.
+- Minimize wasted output (use quiet/-q flags and targeted queries) to reduce token cost.
 
-Please format your response as a numbered checklist like this:
-1. [First critical action/verification step]
-2. [Second step with specific details]
-3. [Continue with remaining steps]
-...
+Important execution context to bake into the steps:
+- Terminal commands execute independently (no persistent shell state between calls) — combine dependent operations into a single command or re-establish state each call.
+- msfconsole processes are isolated — plan all MSF operations in single commands or via the RPC daemon.
+- Check port availability before launching any listeners/daemons.
 
-This plan will serve as my roadmap for completing the task, though I may deviate from it if I discover better approaches during execution.
+Format the plan as a numbered list; under each number include the Action / Command / Expected / Verify / On failure fields. Use as many steps as the task genuinely needs (typically 4-10) — do not pad, and do not omit necessary detail.
+
+This plan is the executor's roadmap and should be complete enough to follow verbatim.

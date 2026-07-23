@@ -585,7 +585,7 @@ func TestNewConfig_AgentSupervisionDefaults(t *testing.T) {
 	assert.Equal(t, 10, config.ExecutionMonitorTotalToolLimit)
 	assert.Equal(t, 100, config.MaxGeneralAgentToolCalls)
 	assert.Equal(t, 20, config.MaxLimitedAgentToolCalls)
-	assert.Equal(t, false, config.AgentPlanningStepEnabled)
+	assert.Equal(t, true, config.AgentPlanningStepEnabled)
 }
 
 func TestNewConfig_AgentSupervisionOverride(t *testing.T) {

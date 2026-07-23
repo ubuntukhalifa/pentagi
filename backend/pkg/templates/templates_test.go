@@ -977,9 +977,9 @@ func TestQuestionTaskPlannerPrompt(t *testing.T) {
 	// Verify template contains key structural elements
 	structuralElements := []string{
 		"my_task",
-		"structured execution plan",
-		"concise checklist",
-		"actionable steps",
+		"DETAILED, PRESCRIPTIVE execution plan",
+		"Command/arguments",
+		"Expected result",
 	}
 
 	for _, element := range structuralElements {
@@ -990,12 +990,12 @@ func TestQuestionTaskPlannerPrompt(t *testing.T) {
 
 	// Verify plan requirements are present
 	planRequirements := []string{
-		"specific, actionable steps",
-		"check or verify",
-		"potential pitfalls",
-		"stay focused only on this current task",
-		"avoid redundant work",
-		"efficient task completion",
+		"the single concrete action to take",
+		"how to confirm this step actually succeeded",
+		"On failure",
+		"strictly within the scope of THIS task",
+		"avoid redundant discovery work",
+		"Minimize wasted output",
 	}
 
 	for _, requirement := range planRequirements {
@@ -1005,11 +1005,11 @@ func TestQuestionTaskPlannerPrompt(t *testing.T) {
 	}
 
 	// Verify formatting instructions are present
-	if !strings.Contains(rendered, "numbered checklist") {
-		t.Error("Rendered template missing formatting instruction for numbered checklist")
+	if !strings.Contains(rendered, "numbered list") {
+		t.Error("Rendered template missing formatting instruction for numbered list")
 	}
-	if !strings.Contains(rendered, "1. [First critical action") {
-		t.Error("Rendered template missing example formatting")
+	if !strings.Contains(rendered, "follow verbatim") {
+		t.Error("Rendered template missing execution guidance")
 	}
 }
 
@@ -1064,12 +1064,12 @@ func TestTaskAssignmentWrapperPrompt(t *testing.T) {
 	// Verify hint content is present
 	hintElements := []string{
 		"primary objective",
-		"prepared by analyzing the broader context",
-		"decomposing the task",
-		"suggested steps",
-		"Use this plan as guidance",
-		"adapt your actions",
-		"staying aligned with the objective",
+		"analyzed the broader context",
+		"decomposed the task",
+		"concrete, verifiable steps",
+		"Follow the execution_plan step by step",
+		"On failure fallback",
+		"stay aligned with the objective",
 	}
 
 	for _, element := range hintElements {
