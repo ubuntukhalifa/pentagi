@@ -160,6 +160,12 @@ func New(
 		return nil, err
 	}
 
+	// Disable the model's reasoning trace unless explicitly opted into: langchaingo builds
+	// api.ChatRequest without the Think field, so it is applied by the transport instead.
+	if !cfg.OllamaServerThinkEnabled {
+		httpClient.Transport = newThinkTransport(httpClient.Transport)
+	}
+
 	baseModel := cfg.OllamaServerModel
 	serverURL := cfg.OllamaServerURL
 	timeout := time.Duration(cfg.OllamaServerPullModelsTimeout) * time.Second

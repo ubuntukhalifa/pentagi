@@ -113,6 +113,11 @@ type Config struct {
 	OllamaServerPullModelsTimeout int    `env:"OLLAMA_SERVER_PULL_MODELS_TIMEOUT" envDefault:"600"`
 	OllamaServerPullModelsEnabled bool   `env:"OLLAMA_SERVER_PULL_MODELS_ENABLED" envDefault:"false"`
 	OllamaServerLoadModelsEnabled bool   `env:"OLLAMA_SERVER_LOAD_MODELS_ENABLED" envDefault:"false"`
+	// OllamaServerThinkEnabled leaves reasoning mode under the model's own default. Thinking
+	// models return their trace in a separate field and leave content empty once the token
+	// budget is spent reasoning, which stalls tool-calling agents, so reasoning is disabled
+	// by default and this opts back into it.
+	OllamaServerThinkEnabled bool `env:"OLLAMA_SERVER_THINK_ENABLED" envDefault:"false"`
 
 	// === LLM Provider: Google Gemini ===
 	GeminiAPIKey    string `env:"GEMINI_API_KEY"`
