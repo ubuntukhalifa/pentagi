@@ -472,7 +472,7 @@ func (fp *flowProvider) callWithRetries(
 				if toolCall.FunctionCall == nil {
 					continue
 				}
-				sanitizedArgs := cast.SanitizeJSONControlChars(toolCall.FunctionCall.Arguments)
+				sanitizedArgs := cast.SanitizeJSONControlChars(cast.StripJSONCodeFence(toolCall.FunctionCall.Arguments))
 				if !json.Valid([]byte(sanitizedArgs)) {
 					logger.WithFields(logrus.Fields{
 						"tool_call_id": toolCall.ID,

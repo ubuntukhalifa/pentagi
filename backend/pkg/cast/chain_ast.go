@@ -1057,6 +1057,54 @@ func ContainsToolCallReasoning(messages []llms.MessageContent) bool {
 	return false
 }
 
+// StripJSONCodeFence removes a surrounding markdown code fence or backtick wrapper that some
+// models mistakenly place around tool-call JSON arguments (e.g. ```json{...}```, ```\n{...}\n```,
+// or `{...}`), returning the inner payload so it can be parsed. It only unwraps when the
+// result plausibly looks like JSON (starts with '{' or '['); otherwise the original string is
+// returned unchanged, so it is safe to call on already-clean arguments.
+func StripJSONCodeFence(s string) string {
+	trimmed := strings.TrimSpace(s)
+	if !strings.HasPrefix(trimmed, "`") {
+		return s
+	}
+
+	var body string
+	if strings.HasPrefix(trimmed, "```") {
+		body = strings.TrimPrefix(trimmed, "```")
+		body = strings.TrimSuffix(strings.TrimRight(body, " \t\r\n"), "```")
+	} else {
+		body = strings.Trim(trimmed, "`")
+	}
+	body = strings.TrimSpace(body)
+
+	// drop an optional leading language tag (e.g. "json") that precedes the JSON payload
+	if !strings.HasPrefix(body, "{") && !strings.HasPrefix(body, "[") {
+		if i := strings.IndexAny(body, "{["); i > 0 && isFenceLangTag(body[:i]) {
+			body = body[i:]
+		}
+	}
+
+	if strings.HasPrefix(body, "{") || strings.HasPrefix(body, "[") {
+		return body
+	}
+	return s
+}
+
+// isFenceLangTag reports whether s looks like a code-fence language tag (letters/digits and
+// surrounding whitespace only), as opposed to real content that must not be stripped.
+func isFenceLangTag(s string) bool {
+	s = strings.TrimSpace(s)
+	if s == "" {
+		return true
+	}
+	for _, r := range s {
+		if !((r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z') || (r >= '0' && r <= '9')) {
+			return false
+		}
+	}
+	return true
+}
+
 // SanitizeJSONControlChars escapes any literal control characters (0x00–0x1F, 0x7F) that
 // appear inside JSON string values. Such characters are disallowed by the JSON spec and
 // must be encoded as \n, \r, \t, or \uXXXX escape sequences.

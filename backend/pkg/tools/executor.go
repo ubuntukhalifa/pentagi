@@ -10,6 +10,7 @@ import (
 	"text/template"
 	"time"
 
+	"pentagi/pkg/cast"
 	"pentagi/pkg/database"
 	obs "pentagi/pkg/observability"
 	"pentagi/pkg/observability/langfuse"
@@ -251,6 +252,13 @@ func (ce *customExecutor) Execute(
 	handler, ok := ce.handlers[name]
 	if !ok {
 		return fmt.Sprintf("function '%s' not found in available tools list", name), nil
+	}
+
+	// Some models wrap tool-call arguments in a markdown code fence or backticks (common on
+	// code-heavy inputs); strip it so the payload parses instead of failing with an "invalid
+	// character '`'" error. Reassign args so downstream logging/handler receive clean JSON.
+	if stripped := cast.StripJSONCodeFence(string(args)); stripped != string(args) {
+		args = json.RawMessage(stripped)
 	}
 
 	var raw any
